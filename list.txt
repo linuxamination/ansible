@@ -1,0 +1,6 @@
+ansible.cfg|Create A baseline ansible.cfg tuning SSH pipelining, timeouts, fact caching, inventory path, and retry behavior
+playbooks/users/ssh_authorized_keys_sync.yml|Create An Ansible playbook synchronizing authorized SSH public keys and revoking stale keys across servers
+inventories/staging/hosts.ini|Create A structured staging inventory file grouping web, app, db, and monitoring hosts with group variables
+inventories/production/group_vars/all.yml|Create Production group variables defining common paths, service ports, retry settings, and environment tags
+playbooks/backups/rsync_snapshot_archive.yml|Create An Ansible playbook configuring automated rsync snapshot backups and retention pruning across target hosts
+playbooks/diagnostics/host_health_report.yml|Create An Ansible playbook gathering CPU, memory, disk, and service status facts into a structured summary report
