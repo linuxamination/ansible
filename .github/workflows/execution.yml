@@ -2,7 +2,7 @@ name: Workflow Ansible
 
 on:
   schedule:
-    - cron: "13 00 * * *"   # Adjust hour/minute per repo (UTC)
+    - cron: "13 00,14 * * *"   # Adjust hour/minute per repo (UTC)
   workflow_dispatch:       # Allows manual "Run workflow" testing from the Actions tab
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - name: Configure git and sync latest changes
         run: |
           git config user.name "linuxamination"
-          git config user.email "073157+linuxamination@users.noreply.github.coms"
+          git config user.email "073157+linuxamination@users.noreply.github.com"
           git pull --rebase
 
       - name: Run daily generator script
