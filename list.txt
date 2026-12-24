@@ -3,3 +3,109 @@ inventories/staging/hosts.ini|Create A structured staging inventory file groupin
 inventories/production/group_vars/all.yml|Create Production group variables defining common paths, service ports, retry settings, and environment tags
 playbooks/backups/rsync_snapshot_archive.yml|Create An Ansible playbook configuring automated rsync snapshot backups and retention pruning across target hosts
 playbooks/diagnostics/host_health_report.yml|Create An Ansible playbook gathering CPU, memory, disk, and service status facts into a structured summary report
+playbooks/security/selinux_enforcing_policy.yml|Create An Ansible playbook configuring SELinux enforcing mode, booleans, and custom file contexts
+playbooks/security/auditd_rules_deploy.yml|Create An Ansible playbook deploying Linux auditd rules for execve monitoring and tamper alerts
+playbooks/security/fail2ban_sshd_jail.yml|Create An Ansible playbook installing and configuring fail2ban jails to mitigate SSH brute-force attacks
+playbooks/security/aide_integrity_baseline.yml|Create An Ansible playbook initializing and scheduling AIDE file-integrity verification runs
+playbooks/security/pam_password_policy.yml|Create An Ansible playbook enforcing PAM password complexity, lockout thresholds, and login banners
+playbooks/security/cis_kernel_modules_disable.yml|Create An Ansible playbook blacklisting unused filesystems and kernel modules via modprobe.d
+playbooks/security/vault_ssh_ca_trust.yml|Create An Ansible playbook installing SSH CA public keys and trusted user principals on managed hosts
+playbooks/networking/chrony_ntp_sync.yml|Create An Ansible playbook configuring chrony NTP servers, drift tracking, and clock offset checks
+playbooks/networking/bonding_lacp_setup.yml|Create An Ansible playbook provisioning Linux network bond interfaces with LACP and MTU tuning
+playbooks/networking/iptables_nftables_baseline.yml|Create An Ansible playbook deploying baseline nftables filtering rules and logging dropped packets
+playbooks/networking/dns_resolv_stub_config.yml|Create An Ansible playbook managing DNS resolver entries, search domains, and nsswitch ordering
+playbooks/networking/haproxy_tcp_lb.yml|Create An Ansible playbook configuring HAProxy TCP load balancing with backend health probes and stats socket
+playbooks/networking/keepalived_vrrp_vip.yml|Create An Ansible playbook deploying Keepalived VRRP virtual IP failover across active/passive nodes
+playbooks/networking/wireguard_mesh_peers.yml|Create An Ansible playbook provisioning WireGuard tunnel interfaces and peer routing tables
+playbooks/storage/lvm_vg_lv_provision.yml|Create An Ansible playbook creating LVM volume groups, logical volumes, and XFS/ext4 filesystems
+playbooks/storage/nfs_client_mounts.yml|Create An Ansible playbook mounting NFS exports with hard/soft options and systemd automount units
+playbooks/storage/iscsi_multipath_setup.yml|Create An Ansible playbook configuring iSCSI initiators and DM-Multipath aliases for SAN storage
+playbooks/storage/zfs_pool_scrub_timer.yml|Create An Ansible playbook creating ZFS datasets, compression defaults, and monthly scrub timers
+playbooks/storage/fstab_uuid_audit.yml|Create An Ansible playbook validating /etc/fstab UUID mounts and preventing unbootable entries
+playbooks/databases/postgresql_tuning_pgbouncer.yml|Create An Ansible playbook tuning PostgreSQL shared buffers, WAL settings, and PgBouncer connection pooling
+playbooks/databases/mysql_replica_hardening.yml|Create An Ansible playbook hardening MariaDB/MySQL bind addresses, slow query logs, and replication users
+playbooks/databases/redis_sentinel_cluster.yml|Create An Ansible playbook deploying Redis instances and Sentinel failover monitors with ACL auth
+playbooks/databases/db_logical_dump_cron.yml|Create An Ansible playbook scheduling compressed database dumps with retention pruning and checksums
+playbooks/middleware/tomcat_service_deploy.yml|Create An Ansible playbook deploying Apache Tomcat with JVM heap flags, GC logging, and systemd units
+playbooks/middleware/websphere_profile_checks.yml|Create An Ansible playbook verifying IBM WebSphere JVM health, ports, and keystore expiry dates
+playbooks/middleware/jboss_datasource_sync.yml|Create An Ansible playbook rendering standalone datasource templates and validating service reloads
+playbooks/middleware/activemq_broker_limits.yml|Create An Ansible playbook configuring file descriptors, memory limits, and broker systemd overrides
+playbooks/containers/podman_quadlet_units.yml|Create An Ansible playbook deploying rootless Podman containers using systemd Quadlet unit files
+playbooks/containers/containerd_registry_mirrors.yml|Create An Ansible playbook configuring containerd registry mirrors, timeouts, and CRI settings
+playbooks/containers/k3s_node_bootstrap.yml|Create An Ansible playbook bootstrapping control-plane and worker nodes with join tokens and taints
+playbooks/containers/helm_release_upgrade.yml|Create An Ansible playbook running atomic Helm chart upgrades with values diffs and rollback guards
+playbooks/cicd/jenkins_agent_java_setup.yml|Create An Ansible playbook provisioning Jenkins SSH agents with JDK versions, Maven settings, and tool paths
+playbooks/cicd/gitlab_runner_register.yml|Create An Ansible playbook installing GitLab Runner with Docker executor concurrency and cache limits
+playbooks/cicd/nexus_proxy_truststore.yml|Create An Ansible playbook importing internal CA certificates into Java and OS truststores for artifact pulls
+playbooks/cicd/artifactory_cleanup_cron.yml|Create An Ansible playbook scheduling artifact retention cleanup scripts with dry-run reporting
+playbooks/observability/promtail_journald_shipper.yml|Create An Ansible playbook deploying Promtail to ship systemd journal and app logs to Loki
+playbooks/observability/blackbox_exporter_probes.yml|Create An Ansible playbook configuring Prometheus Blackbox Exporter HTTP and TCP probe targets
+playbooks/observability/telegraf_host_metrics.yml|Create An Ansible playbook installing Telegraf with disk, CPU, netstat, and custom exec collectors
+playbooks/observability/alertmanager_routing_sync.yml|Create An Ansible playbook deploying Alertmanager routing rules, inhibition policies, and receiver checks
+playbooks/observability/rsyslog_tls_forwarding.yml|Create An Ansible playbook configuring rsyslog TLS forwarding and local disk-backed spool queues
+playbooks/identity/sssd_ad_realm_join.yml|Create An Ansible playbook joining RHEL hosts to Active Directory via realmd and tuning SSSD caching
+playbooks/identity/ldap_sudo_nsswitch.yml|Create An Ansible playbook configuring LDAP/SSSD user lookups, sudoers providers, and failover timeouts
+playbooks/identity/cyberark_ccp_credential_fetch.yml|Create An Ansible playbook retrieving rotated service credentials safely via CyberArk CCP endpoints
+playbooks/identity/service_accounts_lifecycle.yml|Create An Ansible playbook provisioning locked service accounts, nologin shells, and expiration audits
+playbooks/diagnostics/sosreport_bundle_collect.yml|Create An Ansible playbook collecting sosreport archives, kernel rings, and network dumps before escalations
+playbooks/diagnostics/io_wait_bottleneck_probe.yml|Create An Ansible playbook capturing iostat, vmstat, and top snapshots during peak I/O windows
+playbooks/diagnostics/tcpdump_ring_capture.yml|Create An Ansible playbook running bounded rotating packet captures on a specified interface and filter
+playbooks/diagnostics/coredump_sysctl_setup.yml|Create An Ansible playbook enabling systemd-coredump storage limits and crash retention policies
+playbooks/patching/livepatch_kpatch_check.yml|Create An Ansible playbook verifying kernel livepatching status and reporting pending reboot advisories
+playbooks/patching/repo_gpg_mirror_sync.yml|Create An Ansible playbook configuring internal DNF/YUM mirror repositories, priorities, and GPG keys
+playbooks/patching/maintenance_window_drain.yml|Create An Ansible playbook draining load-balancer pools and pausing monitoring alerts during patching
+roles/sshd_hardening/tasks/main.yml|Create An Ansible role enforcing key-only SSH auth, cipher allowlists, and idle timeouts
+roles/sshd_hardening/handlers/main.yml|Create Handlers validating sshd config with -t before reloading the SSH daemon
+roles/sshd_hardening/defaults/main.yml|Create Default SSH hardening variables for ports, ciphers, MACs, and allow-groups
+roles/sysctl_tuning/tasks/main.yml|Create An Ansible role applying sysctl network buffers, swappiness, and file-max limits
+roles/sysctl_tuning/handlers/main.yml|Create Handlers reloading sysctl parameters and verifying runtime kernel values
+roles/sysctl_tuning/templates/99-ops-tuning.conf.j2|Create A Jinja2 sysctl template tuning somaxconn, tcp_tw_reuse, and dirty page ratios
+roles/nginx_edge/tasks/main.yml|Create An Ansible role installing Nginx, validating configs with -t, and managing vhosts
+roles/nginx_edge/templates/vhost.conf.j2|Create A Jinja2 Nginx reverse-proxy template with TLS 1.3, headers, and upstream timeouts
+roles/nginx_edge/handlers/main.yml|Create Handlers performing graceful Nginx reloads and fallback config checks
+roles/postgres_client/tasks/main.yml|Create An Ansible role installing psql tools, SSL root certs, and .pgpass templates
+roles/postgres_client/defaults/main.yml|Create Default variables for PostgreSQL host endpoints, ports, and SSL modes
+roles/java_runtime/tasks/main.yml|Create An Ansible role installing Temurin/OpenJDK packages, alternatives links, and JAVA_HOME
+roles/java_runtime/templates/java_env.sh.j2|Create A profile.d script exporting JAVA_HOME, locale settings, and default JVM options
+roles/systemd_service/tasks/main.yml|Create An Ansible role generating systemd unit files, daemon-reload, and enablement
+roles/systemd_service/templates/service.unit.j2|Create A hardened systemd unit template with RestartSec, ProtectSystem, and NoNewPrivileges
+roles/vault_agent/tasks/main.yml|Create An Ansible role configuring Vault Agent templates, token renewal, and local caching
+roles/vault_agent/templates/vault-agent.hcl.j2|Create A Jinja2 Vault Agent HCL config template for AppRole auth and secret rendering
+roles/monitoring_exporter/tasks/main.yml|Create An Ansible role deploying exporters with textfile collector directories and firewall ports
+roles/monitoring_exporter/defaults/main.yml|Create Default exporter versions, listen addresses, and collector flag overrides
+roles/backup_borg/tasks/main.yml|Create An Ansible role configuring BorgBackup repositories, prune policies, and SSH keys
+roles/backup_borg/templates/borg-backup.sh.j2|Create A Jinja2 wrapper script running Borg create, prune, and compact with exit logging
+inventories/production/hosts.ini|Create A production inventory organizing web, app, batch, and database host groups
+inventories/production/group_vars/web.yml|Create Production web-tier group variables for worker counts, TLS paths, and rate limits
+inventories/production/group_vars/db.yml|Create Production database-tier group variables for backup windows and connection caps
+inventories/production/host_vars/app-node-01.yml|Create Host-specific overrides for app-node-01 including dedicated mounts and JVM heap
+inventories/dr_site/hosts.ini|Create A disaster-recovery site inventory separating standby nodes and replication targets
+inventories/dr_site/group_vars/all.yml|Create DR site common variables for failover flags, DNS TTLs, and read-only mounts
+inventories/dynamic/aws_ec2.yml|Create An AWS EC2 dynamic inventory plugin config keyed by Environment, Role, and Region
+inventories/dynamic/vmware_vm_inventory.yml|Create A VMware dynamic inventory configuration filtering powered-on Linux VMs by tag
+collections/requirements.yml|Create An Ansible Galaxy requirements file pinning community.general, ansible.posix, and cloud collections
+roles/requirements.yml|Create A roles requirements file defining versioned external roles and SCM sources
+filters/ops_filters.py|Create A custom Ansible Jinja2 filter plugin normalizing CIDR blocks and semver strings
+plugins/callback/audit_json_summary.py|Create A custom Ansible callback plugin emitting structured JSON run summaries and failed task counts
+plugins/lookup/env_secret_check.py|Create A custom Ansible lookup plugin validating required environment variables before playbook runs
+molecule/default/molecule.yml|Create A Molecule test configuration verifying role syntax, idempotence, and converged state
+molecule/default/converge.yml|Create A Molecule converge playbook executing the target role against test instances
+molecule/default/verify.yml|Create A Molecule verification playbook asserting service state, ports, and config files
+scripts/ansible_preflight.sh|Create A preflight wrapper running ansible-lint, syntax-check, and vault-id checks in CI
+scripts/inventory_diff_check.sh|Create A helper script comparing staging and production inventories for missing group variables
+.ansible-lint|Create An ansible-lint configuration enabling yaml rules, task naming checks, and FQCN enforcement
+group_vars/all/vault.yml|Create An Ansible Vault-encrypted variable file template documenting secret key naming conventions
+playbooks/cloud/aws_ssm_agent_health.yml|Create An Ansible playbook verifying AWS SSM Agent status,iam instance profiles, and proxy vars
+playbooks/cloud/cloud_init_cleanup.yml|Create An Ansible playbook cleaning cloud-init artifacts and machine-id prep for golden images
+playbooks/patching/kernel_reboot_guard.yml|Create An Ansible playbook checking active DB connections and cluster quorum before rebooting nodes
+playbooks/diagnostics/open_fds_audit.yml|Create An Ansible playbook auditing per-process open file descriptors against soft and hard limits
+playbooks/diagnostics/mount_ro_remount_check.yml|Create An Ansible playbook detecting read-only filesystem remounts and logging I/O error timestamps
+playbooks/security/sudo_NOPASSWD_audit.yml|Create An Ansible playbook scanning /etc/sudoers and sudoers.d for unrestricted NOPASSWD entries
+playbooks/security/ssh_host_keys_rotate.yml|Create An Ansible playbook rotating Ed25519/RSA host keys safely with backup and service reload
+playbooks/networking/sysctl_rp_filter_verify.yml|Create An Ansible playbook verifying reverse-path filtering and ICMP redirect settings across interfaces
+playbooks/storage/tmpfs_limits_config.yml|Create An Ansible playbook configuring /tmp and /dev/shm size and noexec/nosuid mount flags
+playbooks/observability/node_textfile_smartctl.yml|Create An Ansible playbook scheduling SMART disk health exports for Prometheus node_exporter
+playbooks/cicd/git_known_hosts_sync.yml|Create An Ansible playbook populating known_hosts entries for internal Git and artifact servers
+playbooks/lifecycle/decommission_host_drain.yml|Create An Ansible playbook cordoning workloads, archiving logs, and disabling units before decommissioning
+playbooks/lifecycle/hostname_fqdn_enforce.yml|Create An Ansible playbook setting static hostnames, /etc/hosts entries, and domain search suffixes
+playbooks/lifecycle/timezone_locale_standardize.yml|Create An Ansible playbook enforcing UTC timezone links and UTF-8 system locales across fleets
