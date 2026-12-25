@@ -1,4 +1,3 @@
-playbooks/users/ssh_authorized_keys_sync.yml|Create An Ansible playbook synchronizing authorized SSH public keys and revoking stale keys across servers
 inventories/staging/hosts.ini|Create A structured staging inventory file grouping web, app, db, and monitoring hosts with group variables
 inventories/production/group_vars/all.yml|Create Production group variables defining common paths, service ports, retry settings, and environment tags
 playbooks/backups/rsync_snapshot_archive.yml|Create An Ansible playbook configuring automated rsync snapshot backups and retention pruning across target hosts
@@ -109,3 +108,4 @@ playbooks/cicd/git_known_hosts_sync.yml|Create An Ansible playbook populating kn
 playbooks/lifecycle/decommission_host_drain.yml|Create An Ansible playbook cordoning workloads, archiving logs, and disabling units before decommissioning
 playbooks/lifecycle/hostname_fqdn_enforce.yml|Create An Ansible playbook setting static hostnames, /etc/hosts entries, and domain search suffixes
 playbooks/lifecycle/timezone_locale_standardize.yml|Create An Ansible playbook enforcing UTC timezone links and UTF-8 system locales across fleets
+playbooks/security/apparmor_profile_enforce.yml|Create An Ansible playbook enforcing AppArmor security profiles and logging violations across Linux hosts

@@ -1,0 +1,58 @@
+---
+- name: Synchronize and Revoke SSH Authorized Keys
+  hosts: all
+  become: true
+  gather_facts: false
+
+  vars:
+    # Path to the directory containing user key definition files.
+    # Expected structure: local files named after users, containing their public keys (one per line).
+    ssh_keys_local_dir: "{{ lookup('env', 'PWD') }}/files/ssh_keys"
+
+    # Default users to manage if not overridden at host/group/extra-vars level
+    ssh_users_definition:
+      - username: devops
+        state: present
+        manage_home: true
+        shell: /bin/bash
+      - username: deploy
+        state: present
+        manage_home: true
+        shell: /bin/bash
+
+  tasks:
+    - name: Ensure target user accounts exist
+      ansible.builtin.user:
+        name: "{{ item.username }}"
+        state: "{{ item.state | default('present') }}"
+        create_home: "{{ item.manage_home | default(true) }}"
+        shell: "{{ item.shell | default('/bin/bash') }}"
+      loop: "{{ ssh_users_definition }}"
+      when: item.state | default('present') == 'present'
+      tags:
+        - users
+
+    - name: Synchronize authorized keys and revoke stale keys idempotently
+      ansible.builtin.authorized_key:
+        user: "{{ item.username }}"
+        state: present
+        exclusive: true
+        key: "{{ lookup('file', ssh_keys_local_dir + '/' + item.username + '.pub', errors='ignore') }}"
+      loop: "{{ ssh_users_definition }}"
+      when: 
+        - item.state | default('present') == 'present'
+        - lookup('file_exists', ssh_keys_local_dir + '/' + item.username + '.pub') | bool
+      tags:
+        - ssh-keys
+        - synchronization
+
+    - name: Warn if local public key file is missing for an active managed user
+      ansible.builtin.debug:
+        msg: "Warning: Local public key file '{{ ssh_keys_local_dir }}/{{ item.username }}.pub' not found. Skipping key sync for this user."
+      loop: "{{ ssh_users_definition }}"
+      when: 
+        - item.state | default('present') == 'present'
+        - not (lookup('file_exists', ssh_keys_local_dir + '/' + item.username + '.pub') | bool)
+      tags:
+        - ssh-keys
+        - warnings
