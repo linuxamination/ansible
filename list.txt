@@ -1,4 +1,3 @@
-inventories/staging/hosts.ini|Create A structured staging inventory file grouping web, app, db, and monitoring hosts with group variables
 inventories/production/group_vars/all.yml|Create Production group variables defining common paths, service ports, retry settings, and environment tags
 playbooks/backups/rsync_snapshot_archive.yml|Create An Ansible playbook configuring automated rsync snapshot backups and retention pruning across target hosts
 playbooks/diagnostics/host_health_report.yml|Create An Ansible playbook gathering CPU, memory, disk, and service status facts into a structured summary report
@@ -109,3 +108,4 @@ playbooks/lifecycle/decommission_host_drain.yml|Create An Ansible playbook cordo
 playbooks/lifecycle/hostname_fqdn_enforce.yml|Create An Ansible playbook setting static hostnames, /etc/hosts entries, and domain search suffixes
 playbooks/lifecycle/timezone_locale_standardize.yml|Create An Ansible playbook enforcing UTC timezone links and UTF-8 system locales across fleets
 playbooks/security/apparmor_profile_enforce.yml|Create An Ansible playbook enforcing AppArmor security profiles and logging violations across Linux hosts
+playbooks/security/tcp_wrappers_hosts_allow.yml|Create A playbook enforcing strict access control lists via tcp wrappers hosts allow and deny configurations
