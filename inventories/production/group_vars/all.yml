@@ -1,0 +1,42 @@
+---
+# Production Group Variables
+# Target: inventories/production/group_vars/all.yml
+# Description: Defines global production paths, service ports, retry logic, and environment tags.
+
+# Environment Identification
+environment_name: production
+environment_tag: prod
+cloud_provider: aws
+datacenter_region: us-east-1
+
+# Common Directory Paths
+app_base_path: /opt/app
+app_log_path: /var/log/app
+app_config_path: /etc/app
+app_data_path: /var/lib/app
+app_tmp_path: /var/cache/app
+
+# Standard Service Ports
+service_port_http: 80
+service_port_https: 443
+service_port_app: 8080
+service_port_metrics: 9090
+service_port_health: 8081
+
+# Retry and Timeout Settings (Idempotency / Resilience)
+retry_attempts: 5
+retry_delay_seconds: 10
+connection_timeout_seconds: 30
+command_timeout_seconds: 60
+
+# Maintenance and Security Flags
+enable_firewall: true
+enable_selinux: true
+automatic_updates_enabled: false
+
+# Global Tags for Resource Governance and Monitoring
+common_tags:
+  Environment: "{{ environment_name }}"
+  ManagedBy: ansible
+  CostCenter: production-engineering
+  DataClassification: sensitive

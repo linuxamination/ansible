@@ -1,4 +1,3 @@
-inventories/production/group_vars/all.yml|Create Production group variables defining common paths, service ports, retry settings, and environment tags
 playbooks/backups/rsync_snapshot_archive.yml|Create An Ansible playbook configuring automated rsync snapshot backups and retention pruning across target hosts
 playbooks/diagnostics/host_health_report.yml|Create An Ansible playbook gathering CPU, memory, disk, and service status facts into a structured summary report
 playbooks/security/selinux_enforcing_policy.yml|Create An Ansible playbook configuring SELinux enforcing mode, booleans, and custom file contexts
@@ -109,3 +108,4 @@ playbooks/lifecycle/hostname_fqdn_enforce.yml|Create An Ansible playbook setting
 playbooks/lifecycle/timezone_locale_standardize.yml|Create An Ansible playbook enforcing UTC timezone links and UTF-8 system locales across fleets
 playbooks/security/apparmor_profile_enforce.yml|Create An Ansible playbook enforcing AppArmor security profiles and logging violations across Linux hosts
 playbooks/security/tcp_wrappers_hosts_allow.yml|Create A playbook enforcing strict access control lists via tcp wrappers hosts allow and deny configurations
+roles/docker_engine/tasks/main.yml|Create tasks for installing and configuring the Docker container engine repository and daemon settings
