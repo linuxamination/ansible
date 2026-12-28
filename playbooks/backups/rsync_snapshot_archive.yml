@@ -1,0 +1,82 @@
+---
+- name: Configure Automated Rsync Snapshot Backups and Retention Pruning
+  hosts: all
+  become: true
+  vars:
+    backup_source_dir: "/var/www"
+    backup_dest_dir: "/backup/snapshots"
+    backup_retention_days: 7
+    backup_cron_hour: "2"
+    backup_cron_minute: "30"
+    backup_user: "root"
+
+  tasks:
+    - name: Ensure backup destination directory exists
+      ansible.builtin.file:
+        path: "{{ backup_dest_dir }}"
+        state: directory
+        owner: "{{ backup_user }}"
+        group: "{{ backup_user }}"
+        mode: '0750'
+      tags:
+        - backup-setup
+
+    - name: Deploy backup and rotation script
+      ansible.builtin.template:
+        src: files/rsync_snapshot.sh.j2
+        dest: /usr/local/bin/rsync_snapshot.sh
+        owner: root
+        group: root
+        mode: '0755'
+      notify: Test backup script syntax
+      tags:
+        - backup-script
+
+    - name: Ensure backup script execution dependencies are installed
+      ansible.builtin.package:
+        name:
+          - rsync
+          - coreutils
+        state: present
+      tags:
+        - backup-dependencies
+
+    - name: Configure cron job for automated daily snapshots
+      ansible.builtin.cron:
+        name: "Automated rsync snapshot backup"
+        minute: "{{ backup_cron_minute }}"
+        hour: "{{ backup_cron_hour }}"
+        job: "/usr/local/bin/rsync_snapshot.sh >> /var/log/rsync_backup.log 2>&1"
+        user: "{{ backup_user }}"
+        state: present
+      tags:
+        - backup-cron
+
+  handlers:
+    - name: Test backup script syntax
+      ansible.builtin.command: bash -n /usr/local/bin/rsync_snapshot.sh
+      changed_when: false
+---
+# Templates for this playbook should be placed at files/rsync_snapshot.sh.j2
+# Example content for files/rsync_snapshot.sh.j2:
+# #!/usr/bin/env bash
+# set -euo pipefail
+#
+# SOURCE="{{ backup_source_dir }}"
+# DEST="{{ backup_dest_dir }}"
+# TIMESTAMP=$(date +%Y-%m-%d_%H-%M-%S)
+# CURRENT_DEST="${DEST}/current"
+# NEW_DEST="${DEST}/${TIMESTAMP}"
+#
+# mkdir -p "${DEST}"
+#
+# if [ -d "${CURRENT_DEST}" ]; then
+#     rsync -av --delete --link-dest="${CURRENT_DEST}" "${SOURCE}/" "${NEW_DEST}/"
+# else
+#     rsync -av "${SOURCE}/" "${NEW_DEST}/"
+# fi
+#
+# rm -f "${CURRENT_DEST}"
+# ln -s "${NEW_DEST}" "${CURRENT_DEST}"
+#
+# find "${DEST}" -mindepth 1 -maxdepth 1 -type d -mtime +{{ backup_retention_days }} -exec rm -rf {} +
