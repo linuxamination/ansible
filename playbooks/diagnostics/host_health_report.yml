@@ -1,0 +1,62 @@
+---
+- name: Generate Host Health Summary Report
+  hosts: all
+  gather_facts: true
+  become: true
+
+  vars:
+    report_output_dir: "/var/log/diagnostics"
+    report_file_path: "{{ report_output_dir }}/host_health_report.json"
+    monitored_services:
+      - sshd
+      - cron
+
+  tasks:
+    - name: Ensure diagnostics output directory exists
+      ansible.builtin.file:
+        path: "{{ report_output_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      tags: [report, setup]
+
+    - name: Gather target service statuses
+      ansible.builtin.service_facts:
+      tags: [report, services]
+
+    - name: Compile host health structured data
+      ansible.builtin.set_fact:
+        host_health_summary:
+          timestamp: "{{ ansible_date_time.iso8601 }}"
+          hostname: "{{ ansible_fqdn | default(inventory_hostname) }}"
+          cpu:
+            processor_count: "{{ ansible_processor_count }}"
+            processor_cores: "{{ ansible_processor_cores | default(ansible.processor_cores, true) }}"
+            load_average: "{{ ansible_load_average | default({}) }}"
+          memory:
+            total_mb: "{{ ansible_memtotal_mb }}"
+            free_mb: "{{ ansible_memfree_mb }}"
+            swap_total_mb: "{{ ansible_swaptotal_mb }}"
+            swap_free_mb: "{{ ansible_swapfree_mb }}"
+          disk:
+            mounts: "{{ ansible_mounts | map(attribute='mount') | list }}"
+            storage_summary: "{{ ansible_mounts | json_query('[].{mount: mount, device: device, fstype: fstype, size_total: size_total, size_available: size_available}') }}"
+          services: "{{ monitored_services | map('extract', ansible_facts.services) | list }}"
+      tags: [report, compilation]
+
+    - name: Write host health summary report to disk
+      ansible.builtin.copy:
+        content: "{{ host_health_summary | to_nice_json(indent=2) }}"
+        dest: "{{ report_file_path }}"
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Log report generation
+      tags: [report, output]
+
+  handlers:
+    - name: Log report generation
+      ansible.builtin.debug:
+        msg: "Host health report successfully generated and saved to {{ report_file_path }}"
+      listen: "Log report generation"
