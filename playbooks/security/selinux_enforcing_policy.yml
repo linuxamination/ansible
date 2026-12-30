@@ -1,0 +1,79 @@
+---
+- name: Configure SELinux Enforcing Mode, Booleans, and File Contexts
+  hosts: all
+  become: true
+
+  vars:
+    selinux_state: enforcing
+    selinux_policy: targeted
+    selinux_booleans:
+      - name: httpd_can_network_connect
+        state: true
+        persistent: true
+      - name: ssh_sysadm_login
+        state: false
+        persistent: true
+    selinux_file_contexts:
+      - target: /srv/www(/.*)?
+        setype: httpd_sys_content_t
+        seuser: system_u
+        state: present
+      - target: /var/log/custom_app(/.*)?
+        setype: var_log_t
+        seuser: system_u
+        state: present
+
+  tasks:
+    - name: Ensure libselinux-python or python3-libselinux is installed
+      package:
+        name:
+          - libselinux-python3
+          - policycoreutils-python-utils
+        state: present
+      register: selinux_pkgs
+      ignore_errors: true
+
+    - name: Configure SELinux state and policy in configuration file
+      selinux:
+        policy: "{{ selinux_policy }}"
+        state: "{{ selinux_state }}"
+      register: selinux_config_result
+      notify: Restart system if SELinux mode changed
+
+    - name: Configure SELinux booleans idempotently
+      seboolean:
+        name: "{{ item.name }}"
+        state: "{{ item.state | ternary('on', 'off') }}"
+        persistent: "{{ item.persistent }}"
+      loop: "{{ selinux_booleans }}"
+      tags:
+        - selinux-booleans
+
+    - name: Configure custom SELinux file contexts
+      sefcontext:
+        target: "{{ item.target }}"
+        setype: "{{ item.setype }}"
+        seuser: "{{ item.seuser | default(omit) }}"
+        state: "{{ item.state }}"
+      loop: "{{ selinux_file_contexts }}"
+      register: selinux_contexts_result
+      tags:
+        - selinux-contexts
+
+    - name: Apply file contexts to existing paths
+      command: restorecon -R -v "{{ item.target }}"
+      loop: "{{ selinux_file_contexts }}"
+      when: selinux_contexts_result.changed
+      changed_when: true
+      tags:
+        - selinux-contexts
+
+  handlers:
+    - name: Restart system if SELinux mode changed
+      reboot:
+        msg: "SELinux state changed to enforcing. Rebooting system to apply changes globally."
+        connect_timeout: 5
+        reboot_timeout: 600
+        pre_reboot_delay: 0
+        post_reboot_delay: 30
+      when: selinux_config_result.reboot_required | default(false)
