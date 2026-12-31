@@ -1,0 +1,95 @@
+---
+- name: Deploy Linux Auditd Rules for Execve and Tampering
+  hosts: all
+  become: true
+  vars:
+    audit_rules_file: "/etc/audit/rules.d/99-execve-tamper.rules"
+    audit_service_name: "{{ 'auditd' if ansible_os_family == 'RedHat' else 'auditd' }}"
+    
+  tasks:
+    - name: Ensure auditd package is installed
+      ansible.builtin.package:
+        name: audit
+        state: present
+      when: ansible_os_family == 'RedHat'
+
+    - name: Ensure auditd package is installed (Debian/Ubuntu)
+        ansible.builtin.package:
+          name: auditd
+          state: present
+        when: ansible_os_family == 'Debian'
+
+    - name: Deploy custom audit rules for execve and tamper alerts
+      ansible.builtin.copy:
+        dest: "{{ audit_rules_file }}"
+        owner: root
+        group: root
+        mode: '0640'
+        content: |
+          # This file is managed by Ansible. Do not edit manually.
+          
+          # Remove any existing rules to prevent duplication conflicts
+          -D
+          
+          # Increase the backlog limit to avoid dropping events under heavy load
+          -b 8192
+          
+          # Set failure mode to 2 (Panic/System Halt on critical error, adjust to 1 for syslog if preferred)
+          -f 1
+
+          # ==========================================
+          # 1. Monitor Execution of Commands (execve)
+          # ==========================================
+          # Catch 32-bit and 64-bit execve syscalls
+          -a always,exit -F arch=b64 -S execve -k execve_log
+          -a always,exit -F arch=b32 -S execve -k execve_log
+
+          # ==========================================
+          # 2. Monitor Tampering with Audit Configuration
+          # ==========================================
+          -w /etc/audit/ -p wa -k audit_config_changes
+          -w /etc/libaudit.conf -p wa -k audit_config_changes
+          -w /etc/audisp/ -p wa -k audit_config_changes
+
+          # ==========================================
+          # 3. Monitor Tampering with User/Group Files
+          # ==========================================
+          -w /etc/passwd -p wa -k identity_tampering
+          -w /etc/group -p wa -k identity_tampering
+          -w /etc/shadow -p wa -k identity_tampering
+          -w /etc/gshadow -p wa -k identity_tampering
+          -w /etc/security/opasswd -p wa -k identity_tampering
+
+          # ==========================================
+          # 4. Monitor Time Manipulation (Tamper indicator)
+          # ==========================================
+          -a always,exit -F arch=b64 -S adjtimex -S settimeofday -S clock_settime -k time_change
+          -a always,exit -F arch=b32 -S adjtimex -S settimeofday -S clock_settime -k time_change
+          -w /etc/localtime -p wa -k time_change
+
+          # ==========================================
+          # 5. Make the Audit Configuration Immutable
+          # ==========================================
+          # This must be the last rule. Requires a reboot to change rules once applied.
+          -e 2
+      notify:
+        - Regenerate audit rules
+        - Restart auditd service
+      tags:
+        - audit-rules
+
+  handlers:
+    - name: Regenerate audit rules
+      ansible.builtin.command: augenrules --load
+      listen: "Regenerate audit rules"
+      changed_when: true
+      when: ansible_os_family == 'RedHat'
+
+    - name: Restart auditd service
+      ansible.builtin.service:
+        name: "{{ audit_service_name }}"
+        state: restarted
+      listen: "Restart auditd service"
+      # Note: On some systems, restarting auditd directly via systemd is restricted.
+      # augenrules/service module handles standard reloads where permitted.
+      failed_when: false

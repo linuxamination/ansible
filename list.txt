@@ -1,4 +1,3 @@
-playbooks/security/auditd_rules_deploy.yml|Create An Ansible playbook deploying Linux auditd rules for execve monitoring and tamper alerts
 playbooks/security/fail2ban_sshd_jail.yml|Create An Ansible playbook installing and configuring fail2ban jails to mitigate SSH brute-force attacks
 playbooks/security/aide_integrity_baseline.yml|Create An Ansible playbook initializing and scheduling AIDE file-integrity verification runs
 playbooks/security/pam_password_policy.yml|Create An Ansible playbook enforcing PAM password complexity, lockout thresholds, and login banners
@@ -109,3 +108,4 @@ roles/docker_engine/tasks/main.yml|Create tasks for installing and configuring t
 playbooks/security/nftables_packet_filtering.yml|Create An Ansible playbook deploying hardened nftables firewall rulesets and default drop policies
 playbooks/security/kerberos_keytab_distribution.yml|Create An Ansible playbook automating secure distribution and permission hardening of service keytabs across Linux cluster nodes
 playbooks/security/usbguard_policy_enforce.yml|Create An Ansible playbook configuring USBGuard rules and policy enforcement for restricted hardware endpoints
+playbooks/security/pki_trusted_ca_bundles.yml|Create An Ansible playbook distributing enterprise internal root and intermediate CA certificates to system trust stores
