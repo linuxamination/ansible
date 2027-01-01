@@ -1,0 +1,60 @@
+---
+- name: Install and configure Fail2ban for SSH protection
+  hosts: all
+  become: true
+  vars:
+    fail2ban_bantime: "1h"
+    fail2ban_findtime: "10m"
+    fail2ban_maxretry: "5"
+    fail2ban_destemail: "root@localhost"
+    fail2ban_sender: "fail2ban@{{ ansible_fqdn | default(ansible_hostname) }}"
+    fail2ban_action: "%(action_mwl)s"
+
+  handlers:
+    - name: Restart fail2ban
+      ansible.builtin.service:
+        name: fail2ban
+        state: restarted
+
+  tasks:
+    - name: Ensure fail2ban is installed
+      ansible.builtin.package:
+        name: fail2ban
+        state: present
+      tags:
+        - fail2ban
+        - packages
+
+    - name: Ensure fail2ban service is enabled and started
+      ansible.builtin.service:
+        name: fail2ban
+        state: started
+        enabled: true
+      tags:
+        - fail2ban
+        - service
+
+    - name: Configure local fail2ban jail settings for SSH
+      ansible.builtin.ini_file:
+        path: /etc/fail2ban/jail.local
+        section: "{{ item.section }}"
+        option: "{{ item.option }}"
+        value: "{{ item.value }}"
+        mode: '0644'
+        backup: true
+      loop:
+        - { section: 'DEFAULT', option: 'bantime', value: "{{ fail2ban_bantime }}" }
+        - { section: 'DEFAULT', option: 'findtime', value: "{{ fail2ban_findtime }}" }
+        - { section: 'DEFAULT', option: 'maxretry', value: "{{ fail2ban_maxretry }}" }
+        - { section: 'DEFAULT', option: 'destemail', value: "{{ fail2ban_destemail }}" }
+        - { section: 'DEFAULT', option: 'sender', value: "{{ fail2ban_sender }}" }
+        - { section: 'DEFAULT', option: 'mta', value: 'sendmail' }
+        - { section: 'DEFAULT', option: 'action', value: "{{ fail2ban_action }}" }
+        - { section: 'sshd', option: 'enabled', value: 'true' }
+        - { section: 'sshd', option: 'port', value: 'ssh' }
+        - { section: 'sshd', option: 'logpath', value: "%(sshd_log)s" }
+        - { section: 'sshd', option: 'backend', value: "%(sshd_backend)s" }
+      notify: Restart fail2ban
+      tags:
+        - fail2ban
+        - configuration
