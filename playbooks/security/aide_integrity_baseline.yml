@@ -1,0 +1,68 @@
+---
+- name: Initialize and Schedule AIDE File-Integrity Verification
+  hosts: all
+  become: true
+  vars:
+    aide_db_path: /var/lib/aide/aide.db.gz
+    aide_log_dir: /var/log/aide
+    aide_cron_schedule:
+      minute: "0"
+      hour: "2"
+      day: "*"
+      month: "*"
+      weekday: "0" # Run weekly on Sundays at 02:00
+
+  pre_tasks:
+    - name: Validate operating system family
+      ansible.builtin.fail:
+        msg: "This playbook is only supported on RedHat/Debian family Linux distributions."
+      when: ansible_os_family not in ['RedHat', 'Debian']
+
+  tasks:
+    - name: Install AIDE package
+      ansible.builtin.package:
+        name: aide
+        state: present
+
+    - name: Ensure AIDE log directory exists
+      ansible.builtin.file:
+        path: "{{ aide_log_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Check if AIDE initialization database exists
+      ansible.builtin.stat:
+        path: "{{ aide_db_path }}"
+      register: aide_db_stat
+
+    - name: Initialize AIDE baseline database
+      ansible.builtin.command: aideinit --init
+      args:
+        creates: "{{ aide_db_path }}"
+      register: aide_init_result
+      notify: Rename initial AIDE database
+
+    - name: Schedule AIDE check via cron
+      ansible.builtin.cron:
+        name: "AIDE periodic file integrity check"
+        minute: "{{ aide_cron_schedule.minute }}"
+        hour: "{{ aide_cron_schedule.hour }}"
+        day: "{{ aide_cron_schedule.day }}"
+        month: "{{ aide_cron_schedule.month }}"
+        weekday: "{{ aide_cron_schedule.weekday }}"
+        job: "/usr/sbin/aide --check > {{ aide_log_dir }}/aide-check-$(date +\%Y\%m\%d).log"
+        user: root
+        state: present
+        tags: [scheduler, cron]
+
+  handlers:
+    - name: Rename initial AIDE database
+      ansible.builtin.command:
+        cmd: mv /var/lib/aide/aide.db.new.gz {{ aide_db_path }}
+      when: aide_init_result.changed
+      args:
+        creates: "{{ aide_db_path }}"
+        removes: /var/lib/aide/aide.db.new.gz
+      listen: "Rename initial AIDE database"
